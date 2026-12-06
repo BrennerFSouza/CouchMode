@@ -10,4 +10,4 @@ Etapas pequenas, uma por vez, validadas antes de avançar. Etapas 1 a 6 concluí
    - 7.0 renomear para CouchMode: feita e validada.
    - 7a janela de configurações e edição dos modos: feita e validada.
    - 7b iniciar com o Windows e notificações: feita e validada.
-   - 7c `.exe`, documentação e release: `.exe` e documentos prontos; release pendente.
+   - 7c `.exe`, documentação e release: feita; versão 1.0.0 publicada no GitHub Releases.
