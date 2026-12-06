@@ -1,10 +1,10 @@
 # Arquitetura — visão geral
 
-> Mapa dos módulos **previstos**; será atualizado conforme cada etapa for implementada.
+> Mapa dos módulos; o núcleo de telas já existe (etapa 3), os demais são previstos.
 
 | Módulo | Responsabilidade | Depende de |
 |---|---|---|
-| Núcleo de telas | Listar telas, ativar, desativar e definir a principal | API do Windows |
+| Núcleo de telas (`src/ScreenSound.Core/Displays`) | Listar telas (inclusive desativadas), ativar, desativar e definir a principal; marca telas virtuais | API CCD do Windows |
 | Núcleo de áudio | Listar saídas, trocar o padrão de mídia (e, opcionalmente, o de comunicação), lembrar a saída anterior; oculta dispositivos virtuais por padrão | API do Windows |
 | Modos | Aplicar Modo TV / Normal: ativa a tela, espera a saída de áudio da TV aparecer, troca o áudio; ao sair do Modo TV, restaura o anterior | Núcleo de telas, núcleo de áudio, configurações |
 | Bandeja e painel (WPF) | Ícone, menu do botão direito, painel por duplo clique, notificações | Modos, configurações |
@@ -13,3 +13,12 @@
 Os núcleos de telas e áudio ficam atrás de interfaces próprias, para permitir TDD sem hardware real.
 
 Decisões: [decisions/](decisions/). Comportamento visível ao usuário: [../usage/README.md](../usage/README.md).
+
+## Núcleo de telas
+
+- `IDisplayApi`: fronteira fina com o Windows (`QueryAll`, `Activate`, `Deactivate`, `SetPrimary`). Implementação real: `Ccd/CcdDisplayApi` (P/Invoke de `QueryDisplayConfig` / `SetDisplayConfig`); nos testes, `FakeDisplayApi`.
+- `DisplayService`: toda a lógica (idempotência, não desativar a última tela ativa, passar a principal adiante antes de desativá-la, só tela ativa pode ser principal, telas virtuais ocultas por padrão em `List`).
+- `VirtualDisplayDetector`: heurística por caminho do dispositivo/nome (Parsec `PSCCDD`, Virtual Desktop `VDD`).
+- Identificador da tela: caminho do dispositivo do monitor (estável entre execuções).
+- Ativar usa `SDC_TOPOLOGY_SUPPLIED`: o Windows escolhe modo e posição lembrados (ou estende à direita). Desativar e definir principal enviam a configuração atual ajustada, validada antes (`SDC_VALIDATE`).
+- `tools/ScreenSound.DisplayProbe`: console para teste manual (`list` é só leitura; os demais pedem confirmação).

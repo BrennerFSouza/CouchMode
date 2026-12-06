@@ -2,7 +2,7 @@
 
 App de bandeja para Windows 11 que, com um clique, ativa ou desativa telas e troca a saída de áudio padrão.
 
-> **Estado do projeto:** em planejamento. Ainda não há código; veja [planning/backlog.md](planning/backlog.md).
+> **Estado do projeto:** em desenvolvimento. Núcleo de telas pronto (etapa 3); veja [planning/backlog.md](planning/backlog.md).
 
 ## O problema
 
