@@ -1,6 +1,6 @@
 # Arquitetura — visão geral
 
-> Mapa dos módulos; o núcleo de telas já existe (etapa 3), os demais são previstos.
+> Mapa dos módulos; os núcleos de telas (etapa 3) e de áudio (etapa 4) já existem, os demais são previstos.
 
 | Módulo | Responsabilidade | Depende de |
 |---|---|---|
@@ -22,3 +22,13 @@ Decisões: [decisions/](decisions/). Comportamento visível ao usuário: [../usa
 - Identificador da tela: caminho do dispositivo do monitor (estável entre execuções).
 - Ativar, desativar e definir principal enviam a configuração atual (caminhos e modos) ajustada com `SDC_USE_SUPPLIED_DISPLAY_CONFIG`, validada antes (`SDC_VALIDATE`). Na ativação, a tela nova entra sem modo e o Windows escolhe resolução e posição. Testado na máquina real; `SDC_TOPOLOGY_SUPPLIED` e `SDC_TOPOLOGY_EXTEND` não funcionaram (erro 87 / sem efeito).
 - `tools/ScreenSound.DisplayProbe`: console para teste manual (`list` é só leitura; os demais pedem confirmação).
+
+## Núcleo de áudio
+
+- `IAudioApi`: fronteira fina (`QueryRenderDevices`, `SetDefault(id, role)`). Implementação real: `Audio/Com/CoreAudioApi` (COM direto: `IMMDeviceEnumerator` para listar e `IPolicyConfig`, não documentada, para trocar o padrão; ver [ADR 0005](decisions/0005-audio-com-direto.md)); nos testes, `FakeAudioApi`.
+- `AudioService`: `List` (oculta virtuais e não ativas por padrão), `Find` (qualquer estado; a etapa de modos espera a saída da TV virar `Active`), `GetDefaults`, `SetDefault(id, includeCommunications=false)` (só saída `Active`; idempotente; devolve os padrões anteriores) e `Restore(AudioDefaults)` (ignora, sem lançar, saída que sumiu).
+- Estados: `Active`, `Disabled`, `NotPresent`, `Unplugged`. `Media` = papéis Console + Multimedia; `Communications` é separado.
+- O núcleo **não guarda** a saída anterior: devolve `AudioDefaults` e quem chama (modos) guarda e entrega de volta.
+- `VirtualAudioDetector`: heurística por nome (Steam Streaming, Virtual, Parsec, VB-Audio, Voicemeeter, CABLE, Remote Audio).
+- Saídas fantasma (`NotPresent`) acumulam no Windows; a camada de cima só mostra as `Active`.
+- `tools/ScreenSound.AudioProbe`: console para teste manual (`list` é só leitura; `set`/`restore` pedem confirmação).
