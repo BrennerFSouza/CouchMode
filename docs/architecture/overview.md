@@ -20,5 +20,5 @@ Decisões: [decisions/](decisions/). Comportamento visível ao usuário: [../usa
 - `DisplayService`: toda a lógica (idempotência, não desativar a última tela ativa, passar a principal adiante antes de desativá-la, só tela ativa pode ser principal, telas virtuais ocultas por padrão em `List`).
 - `VirtualDisplayDetector`: heurística por caminho do dispositivo/nome (Parsec `PSCCDD`, Virtual Desktop `VDD`).
 - Identificador da tela: caminho do dispositivo do monitor (estável entre execuções).
-- Ativar usa `SDC_TOPOLOGY_SUPPLIED`: o Windows escolhe modo e posição lembrados (ou estende à direita). Desativar e definir principal enviam a configuração atual ajustada, validada antes (`SDC_VALIDATE`).
+- Ativar, desativar e definir principal enviam a configuração atual (caminhos e modos) ajustada com `SDC_USE_SUPPLIED_DISPLAY_CONFIG`, validada antes (`SDC_VALIDATE`). Na ativação, a tela nova entra sem modo e o Windows escolhe resolução e posição. Testado na máquina real; `SDC_TOPOLOGY_SUPPLIED` e `SDC_TOPOLOGY_EXTEND` não funcionaram (erro 87 / sem efeito).
 - `tools/ScreenSound.DisplayProbe`: console para teste manual (`list` é só leitura; os demais pedem confirmação).

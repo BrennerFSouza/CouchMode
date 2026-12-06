@@ -29,20 +29,19 @@ public sealed class CcdDisplayApi : IDisplayApi
     public void Activate(string id)
     {
         var (allPaths, _) = Query(QDC_ALL_PATHS);
-        var (activePaths, _) = Query(QDC_ONLY_ACTIVE_PATHS);
+        var (active, modes) = Query(QDC_ONLY_ACTIVE_PATHS);
         var target = Resolve(allPaths, id);
 
-        var usedSources = activePaths.Select(p => (p.Source.AdapterId.Low, p.Source.AdapterId.High, p.Source.Id)).ToHashSet();
+        var usedSources = active.Select(p => (p.Source.AdapterId.Low, p.Source.AdapterId.High, p.Source.Id)).ToHashSet();
         PathInfo? found = allPaths.Where(p => SameTarget(p, target))
             .Where(p => !usedSources.Contains((p.Source.AdapterId.Low, p.Source.AdapterId.High, p.Source.Id)))
             .Cast<PathInfo?>().FirstOrDefault();
         var candidate = found ?? throw new InvalidOperationException("Nenhum caminho de vídeo livre para ativar esta tela.");
 
-        // Topologia: telas ativas + a nova; o Windows escolhe modos/posição (banco de dados) e estende.
-        var paths = activePaths.Select(Clean).ToList();
-        paths.Add(Clean(candidate) with { Flags = candidate.Flags | PATH_ACTIVE });
-
-        Apply(paths.ToArray(), null, SDC_TOPOLOGY_SUPPLIED | SDC_ALLOW_CHANGES | SDC_SAVE_TO_DATABASE);
+        // Mantém modos das telas atuais; a nova vai sem modo e o Windows escolhe (posição lembrada ou à direita).
+        var (kept, keptModes) = Remap(active, modes);
+        var newPath = Clean(candidate) with { Flags = candidate.Flags | PATH_ACTIVE };
+        Apply(kept.Append(newPath).ToArray(), keptModes, SDC_USE_SUPPLIED_DISPLAY_CONFIG | SDC_ALLOW_CHANGES);
     }
 
     public void Deactivate(string id)

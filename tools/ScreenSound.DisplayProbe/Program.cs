@@ -19,6 +19,12 @@ if (args.Length < 2)
     return;
 }
 
+// Aceita o id completo ou um trecho do nome (ex.: "Panasonic").
+var match = service.List(includeVirtual: true)
+    .Where(d => d.Id == args[1] || d.Name.Contains(args[1], StringComparison.OrdinalIgnoreCase)).ToList();
+if (match.Count != 1) { Console.WriteLine($"{match.Count} telas casam com '{args[1]}'."); return; }
+args[1] = match[0].Id;
+
 Console.Write($"Isto vai alterar as telas reais ({args[0]} {args[1]}). Digite SIM para continuar: ");
 if (Console.ReadLine() != "SIM") { Console.WriteLine("Cancelado."); return; }
 

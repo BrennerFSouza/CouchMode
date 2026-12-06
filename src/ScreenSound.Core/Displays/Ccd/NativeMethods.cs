@@ -88,6 +88,7 @@ internal static class NativeMethods
     public const uint MODE_TARGET = 2;
     public const uint DEVICE_INFO_GET_TARGET_NAME = 2;
 
+    public const uint SDC_TOPOLOGY_EXTEND = 0x4;
     public const uint SDC_TOPOLOGY_SUPPLIED = 0x10;
     public const uint SDC_USE_SUPPLIED_DISPLAY_CONFIG = 0x20;
     public const uint SDC_VALIDATE = 0x40;
