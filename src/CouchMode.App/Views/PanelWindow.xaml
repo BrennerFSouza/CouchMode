@@ -129,7 +129,7 @@
                 </Button>
             </Grid>
             <DataTemplate.Triggers>
-                <DataTrigger Binding="{Binding (ItemsControl.AlternationIndex), RelativeSource={RelativeSource TemplatedParent}}" Value="0">
+                <DataTrigger Binding="{Binding (ItemsControl.AlternationIndex), RelativeSource={RelativeSource Self}}" Value="0">
                     <Setter TargetName="Sep" Property="Visibility" Value="Collapsed" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding IsPrimary}" Value="True">

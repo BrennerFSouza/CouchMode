@@ -22,7 +22,7 @@ Ao ligar a TV como terceira tela, é preciso abrir a configuração de telas e d
 
 ## Baixar e usar
 
-1. Baixe `CouchMode-v1.0.0-win-x64.exe` em [Releases](https://github.com/BrennerFSouza/CouchMode/releases).
+1. Baixe `CouchMode-v1.0.1-win-x64.exe` em [Releases](https://github.com/BrennerFSouza/CouchMode/releases).
 2. Coloque o arquivo numa pasta fixa e abra. Não há instalador nem precisa de administrador.
 3. O ícone fica na bandeja (talvez na área oculta, junto do `^`). Clique para abrir o painel.
 
@@ -31,7 +31,7 @@ Na primeira execução, se exatamente uma tela estiver desativada (a TV), os doi
 **Aviso do SmartScreen:** o `.exe` não é assinado digitalmente, então o Windows pode mostrar "O Windows protegeu o computador". Clique em **Mais informações → Executar assim mesmo**. Para conferir o arquivo, compare o hash com o `.sha256` da release:
 
 ```powershell
-Get-FileHash .\CouchMode-v1.0.0-win-x64.exe -Algorithm SHA256
+Get-FileHash .\CouchMode-v1.0.1-win-x64.exe -Algorithm SHA256
 ```
 
 ## Requisitos
