@@ -38,10 +38,31 @@ public sealed class CcdDisplayApi : IDisplayApi
             .Cast<PathInfo?>().FirstOrDefault();
         var candidate = found ?? throw new InvalidOperationException("Nenhum caminho de vídeo livre para ativar esta tela.");
 
-        // Mantém modos das telas atuais; a nova vai sem modo e o Windows escolhe (posição lembrada ou à direita).
+        // Mantém modos das telas atuais; a nova vai sem modo e o Windows escolhe (à direita); em seguida `MoveLeftOfOthers` a leva para a esquerda de todas.
         var (kept, keptModes) = Remap(active, modes);
         var newPath = Clean(candidate) with { Flags = candidate.Flags | PATH_ACTIVE };
         Apply(kept.Append(newPath).ToArray(), keptModes, SDC_USE_SUPPLIED_DISPLAY_CONFIG | SDC_ALLOW_CHANGES);
+
+        MoveLeftOfOthers(target);
+    }
+
+    /// <summary>O Windows põe a tela nova à direita; no layout físico a TV fica na ponta esquerda.</summary>
+    private static void MoveLeftOfOthers(Target target)
+    {
+        var (paths, modes) = Query(QDC_ONLY_ACTIVE_PATHS);
+        var mine = paths.Where(p => SameTarget(p, target) && p.Source.ModeInfoIdx != INVALID_IDX).Cast<PathInfo?>().FirstOrDefault();
+        if (mine is not { } path || modes[path.Source.ModeInfoIdx].InfoType != MODE_SOURCE) return;
+
+        var others = paths
+            .Where(p => !SameTarget(p, target) && p.Source.ModeInfoIdx != INVALID_IDX && modes[p.Source.ModeInfoIdx].InfoType == MODE_SOURCE)
+            .Select(p => modes[p.Source.ModeInfoIdx].Mode)
+            .Select(m => new ScreenRect(m.X, m.Y, (int)m.Width, (int)m.Height))
+            .ToList();
+        if (others.Count == 0) return;
+
+        ref var mode = ref modes[path.Source.ModeInfoIdx];
+        (mode.Mode.X, mode.Mode.Y) = DisplayLayout.PlaceLeftOfAll(others, (int)mode.Mode.Width);
+        Apply(paths, modes, SDC_USE_SUPPLIED_DISPLAY_CONFIG | SDC_ALLOW_CHANGES);
     }
 
     public void Deactivate(string id)

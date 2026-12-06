@@ -21,6 +21,7 @@ Decisões: [decisions/](decisions/). Comportamento visível ao usuário: [../usa
 - `VirtualDisplayDetector`: heurística por caminho do dispositivo/nome (Parsec `PSCCDD`, Virtual Desktop `VDD`).
 - Identificador da tela: caminho do dispositivo do monitor (estável entre execuções).
 - Ativar, desativar e definir principal enviam a configuração atual (caminhos e modos) ajustada com `SDC_USE_SUPPLIED_DISPLAY_CONFIG`, validada antes (`SDC_VALIDATE`). Na ativação, a tela nova entra sem modo e o Windows escolhe resolução e posição. Testado na máquina real; `SDC_TOPOLOGY_SUPPLIED` e `SDC_TOPOLOGY_EXTEND` não funcionaram (erro 87 / sem efeito).
+- Posição ao ativar: o Windows põe a tela nova à direita; `CcdDisplayApi.Activate` a move em seguida para a esquerda de todas as ativas, com o topo na origem da principal (cálculo puro em `DisplayLayout.PlaceLeftOfAll`, testado). Reflete o layout físico do usuário (TV na ponta esquerda).
 - `tools/ScreenSound.DisplayProbe`: console para teste manual (`list` é só leitura; os demais pedem confirmação).
 
 ## Núcleo de áudio
