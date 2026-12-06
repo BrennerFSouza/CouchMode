@@ -1,4 +1,4 @@
-# ScreenSound
+# CouchMode
 
 App de bandeja (C# .NET WPF, Windows 11) para alternar telas e saída de áudio. Visão geral em [README.md](README.md).
 

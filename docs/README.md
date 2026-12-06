@@ -1,4 +1,4 @@
-# Documentação do ScreenSound
+# Documentação do CouchMode
 
 | Pasta | Conteúdo |
 |---|---|

@@ -4,10 +4,10 @@
 
 | Módulo | Responsabilidade | Depende de |
 |---|---|---|
-| Núcleo de telas (`src/ScreenSound.Core/Displays`) | Listar telas (inclusive desativadas), ativar, desativar e definir a principal; marca telas virtuais | API CCD do Windows |
+| Núcleo de telas (`src/CouchMode.Core/Displays`) | Listar telas (inclusive desativadas), ativar, desativar e definir a principal; marca telas virtuais | API CCD do Windows |
 | Núcleo de áudio | Listar saídas, trocar o padrão de mídia (e, opcionalmente, o de comunicação), lembrar a saída anterior; oculta dispositivos virtuais por padrão | API do Windows |
-| Modos (`src/ScreenSound.Core/Modes`) | Aplicar Modo TV / Normal: ativa a tela, espera a saída de áudio da TV aparecer, troca o áudio; ao sair do Modo TV, restaura o anterior | Núcleo de telas, núcleo de áudio, configurações |
-| Bandeja e painel (`src/ScreenSound.App`) | Ícone, menu do botão direito, painel, notificações, tema, instância única | Modos, núcleos |
+| Modos (`src/CouchMode.Core/Modes`) | Aplicar Modo TV / Normal: ativa a tela, espera a saída de áudio da TV aparecer, troca o áudio; ao sair do Modo TV, restaura o anterior | Núcleo de telas, núcleo de áudio, configurações |
+| Bandeja e painel (`src/CouchMode.App`) | Ícone, menu do botão direito, painel, notificações, tema, instância única | Modos, núcleos |
 | Configurações | Ler/gravar a config do usuário, iniciar com o Windows | — |
 
 Os núcleos de telas e áudio ficam atrás de interfaces próprias, para permitir TDD sem hardware real.
@@ -22,7 +22,7 @@ Decisões: [decisions/](decisions/). Comportamento visível ao usuário: [../usa
 - Identificador da tela: caminho do dispositivo do monitor (estável entre execuções).
 - Ativar, desativar e definir principal enviam a configuração atual (caminhos e modos) ajustada com `SDC_USE_SUPPLIED_DISPLAY_CONFIG`, validada antes (`SDC_VALIDATE`). Na ativação, a tela nova entra sem modo e o Windows escolhe resolução e posição. Testado na máquina real; `SDC_TOPOLOGY_SUPPLIED` e `SDC_TOPOLOGY_EXTEND` não funcionaram (erro 87 / sem efeito).
 - Posição ao ativar: o Windows põe a tela nova à direita; `CcdDisplayApi.Activate` a move em seguida para a esquerda de todas as ativas, com o topo na origem da principal (cálculo puro em `DisplayLayout.PlaceLeftOfAll`, testado). Reflete o layout físico do usuário (TV na ponta esquerda).
-- `tools/ScreenSound.DisplayProbe`: console para teste manual (`list` é só leitura; os demais pedem confirmação).
+- `tools/CouchMode.DisplayProbe`: console para teste manual (`list` é só leitura; os demais pedem confirmação).
 
 ## Núcleo de áudio
 
@@ -32,7 +32,7 @@ Decisões: [decisions/](decisions/). Comportamento visível ao usuário: [../usa
 - O núcleo **não guarda** a saída anterior: devolve `AudioDefaults` e quem chama (modos) guarda e entrega de volta.
 - `VirtualAudioDetector`: heurística por nome (Steam Streaming, Virtual, Parsec, VB-Audio, Voicemeeter, CABLE, Remote Audio).
 - Saídas fantasma (`NotPresent`) acumulam no Windows; a camada de cima só mostra as `Active`.
-- `tools/ScreenSound.AudioProbe`: console para teste manual (`list` é só leitura; `set`/`restore` pedem confirmação).
+- `tools/CouchMode.AudioProbe`: console para teste manual (`list` é só leitura; `set`/`restore` pedem confirmação).
 
 ## Modos
 
@@ -41,13 +41,13 @@ Decisões: [decisions/](decisions/). Comportamento visível ao usuário: [../usa
 - `ModeService.ApplyAsync(mode, ct, progress)` → `ModeResult` (`Applied`, `AlreadyApplied`, `WaitingTimedOut`, `Cancelled`, `Error` + `Reason` + mensagem + passos). Ordem: valida as telas (Id, senão nome único) antes de mexer → ligar, principal, desligar → áudio. `Device` (saída achada por Id, senão pelo nome exato, senão pelo nome seguido de " (" — o Windows chama a saída da TV de "Panasonic-TV (NVIDIA High Definition Audio)"): lembra o áudio atual (se ainda não há lembrado), espera a saída ficar `Active` (`AudioService.Find` + `IDelay`, sem travar a thread de interface) e troca. `Previous`: `Restore` do lembrado, senão `FallbackDeviceId`, senão não mexe e avisa (`NoAudioToRestore`).
 - Sem rollback: falha no meio devolve o que já foi feito; timeout do áudio mantém a tela ligada e o estado lembrado ([ADR 0006](decisions/0006-modos-estado-e-falhas.md)).
 - Persistência (`%AppData%`, ADR 0003): `ModeSettingsStore` (`config.json`, modos e opções) e `ModeStateStore` (`state.json`, modo ativo e áudio lembrado). Arquivo ausente ou corrompido = padrão. Formato em [guides/configuration.md](../guides/configuration.md).
-- `tools/ScreenSound.ModeProbe`: `list` é só leitura; `run` pede confirmação, aplica TV e Normal e devolve tudo ao original.
+- `tools/CouchMode.ModeProbe`: `list` é só leitura; `run` pede confirmação, aplica TV e Normal e devolve tudo ao original.
 
 ## Bandeja e painel (WPF)
 
-Projeto `src/ScreenSound.App` (`net9.0-windows`, executável `ScreenSound.exe`). Decisões: [ADR 0007](decisions/0007-bandeja-h-notifyicon.md). Telas aprovadas: [design](../design/README.md).
+Projeto `src/CouchMode.App` (`net9.0-windows`, executável `CouchMode.exe`). Decisões: [ADR 0007](decisions/0007-bandeja-h-notifyicon.md). Telas aprovadas: [design](../design/README.md).
 
-- **Lógica testável (`tests/ScreenSound.App.Tests`):**
+- **Lógica testável (`tests/CouchMode.App.Tests`):**
   - `ViewModels/PanelViewModel`: listas de modos, telas e saídas; liga/desliga tela (a principal e telas indisponíveis ficam bloqueadas); troca de saída; `ApplyModeAsync` com estados `Idle` → `Applying` → `WaitingAudio` → `Error`; `RetryAsync`/`DismissError`; evento `ModeApplied`. `RefreshAsync` não reconstrói a lista se nada mudou.
   - `Services/FirstRunModes`: sem modos no `config.json`, cria Modo TV e Modo normal se existir exatamente uma tela real desativada (a TV); senão o painel mostra "Nenhum modo configurado".
   - `Services/NotificationMessages`: converte `ModeResult` em título e texto (quadro 5b).

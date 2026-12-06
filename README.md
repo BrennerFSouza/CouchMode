@@ -1,4 +1,4 @@
-# ScreenSound
+# CouchMode
 
 App de bandeja para Windows 11 que, com um clique, ativa ou desativa telas e troca a saída de áudio padrão.
 
@@ -6,7 +6,7 @@ App de bandeja para Windows 11 que, com um clique, ativa ou desativa telas e tro
 
 ## O problema
 
-Ao ligar a TV como terceira tela, é preciso abrir a configuração de telas e depois a de áudio para trocar a saída. Ao desligar a TV, tudo se repete ao contrário. O ScreenSound reduz isso a um clique.
+Ao ligar a TV como terceira tela, é preciso abrir a configuração de telas e depois a de áudio para trocar a saída. Ao desligar a TV, tudo se repete ao contrário. O CouchMode reduz isso a um clique.
 
 ## Como funciona (previsto)
 
