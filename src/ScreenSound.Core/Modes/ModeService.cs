@@ -171,7 +171,13 @@ public class ModeService(
     {
         if (t.DeviceId is not null && audio.Find(t.DeviceId) is { State: AudioDeviceState.Active } byId) return byId;
         if (t.DeviceName is null) return null;
-        var byName = audio.List(includeVirtual: true).Where(d => d.Name == t.DeviceName).Take(2).ToList();
+        var all = audio.List(includeVirtual: true);
+        var byName = all.Where(d => d.Name == t.DeviceName).Take(2).ToList();
+        if (byName.Count == 0)
+        {
+            // o Windows acrescenta o driver ao nome ("Panasonic-TV (NVIDIA High Definition Audio)")
+            byName = all.Where(d => d.Name.StartsWith(t.DeviceName + " (", StringComparison.Ordinal)).Take(2).ToList();
+        }
         return byName.Count == 1 ? byName[0] : null;
     }
 }

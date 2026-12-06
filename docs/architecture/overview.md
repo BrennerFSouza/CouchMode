@@ -1,13 +1,13 @@
 # Arquitetura — visão geral
 
-> Mapa dos módulos; os núcleos de telas (etapa 3), de áudio (etapa 4) e a camada de modos (etapa 5) já existem, os demais são previstos.
+> Mapa dos módulos; os núcleos de telas (etapa 3), de áudio (etapa 4), a camada de modos (etapa 5) e a bandeja/painel (etapa 6) já existem; configurações (etapa 7) é prevista.
 
 | Módulo | Responsabilidade | Depende de |
 |---|---|---|
 | Núcleo de telas (`src/ScreenSound.Core/Displays`) | Listar telas (inclusive desativadas), ativar, desativar e definir a principal; marca telas virtuais | API CCD do Windows |
 | Núcleo de áudio | Listar saídas, trocar o padrão de mídia (e, opcionalmente, o de comunicação), lembrar a saída anterior; oculta dispositivos virtuais por padrão | API do Windows |
 | Modos (`src/ScreenSound.Core/Modes`) | Aplicar Modo TV / Normal: ativa a tela, espera a saída de áudio da TV aparecer, troca o áudio; ao sair do Modo TV, restaura o anterior | Núcleo de telas, núcleo de áudio, configurações |
-| Bandeja e painel (WPF) | Ícone, menu do botão direito, painel por duplo clique, notificações | Modos, configurações |
+| Bandeja e painel (`src/ScreenSound.App`) | Ícone, menu do botão direito, painel, notificações, tema, instância única | Modos, núcleos |
 | Configurações | Ler/gravar a config do usuário, iniciar com o Windows | — |
 
 Os núcleos de telas e áudio ficam atrás de interfaces próprias, para permitir TDD sem hardware real.
@@ -37,7 +37,21 @@ Decisões: [decisions/](decisions/). Comportamento visível ao usuário: [../usa
 
 - `Mode`: `Id`, `Name`, regras por tela (`DisplayRule`: `DisplayId` + `DisplayName` + `Keep|On|Off`), tela principal opcional e `AudioTarget` (`Keep` | `Previous` | `Device`, com `FallbackDeviceId`). Lista aberta de modos; hoje TV e Normal.
 - `ModeOptions` (globais, não por modo): `ChangeCommunications` (desligado por padrão), `WaitTimeout` (30 s) e `WaitInterval` (500 ms).
-- `ModeService.ApplyAsync(mode, ct, progress)` → `ModeResult` (`Applied`, `AlreadyApplied`, `WaitingTimedOut`, `Cancelled`, `Error` + `Reason` + mensagem + passos). Ordem: valida as telas (Id, senão nome único) antes de mexer → ligar, principal, desligar → áudio. `Device`: lembra o áudio atual (se ainda não há lembrado), espera a saída ficar `Active` (`AudioService.Find` + `IDelay`, sem travar a thread de interface) e troca. `Previous`: `Restore` do lembrado, senão `FallbackDeviceId`, senão não mexe e avisa (`NoAudioToRestore`).
+- `ModeService.ApplyAsync(mode, ct, progress)` → `ModeResult` (`Applied`, `AlreadyApplied`, `WaitingTimedOut`, `Cancelled`, `Error` + `Reason` + mensagem + passos). Ordem: valida as telas (Id, senão nome único) antes de mexer → ligar, principal, desligar → áudio. `Device` (saída achada por Id, senão pelo nome exato, senão pelo nome seguido de " (" — o Windows chama a saída da TV de "Panasonic-TV (NVIDIA High Definition Audio)"): lembra o áudio atual (se ainda não há lembrado), espera a saída ficar `Active` (`AudioService.Find` + `IDelay`, sem travar a thread de interface) e troca. `Previous`: `Restore` do lembrado, senão `FallbackDeviceId`, senão não mexe e avisa (`NoAudioToRestore`).
 - Sem rollback: falha no meio devolve o que já foi feito; timeout do áudio mantém a tela ligada e o estado lembrado ([ADR 0006](decisions/0006-modos-estado-e-falhas.md)).
 - Persistência (`%AppData%`, ADR 0003): `ModeSettingsStore` (`config.json`, modos e opções) e `ModeStateStore` (`state.json`, modo ativo e áudio lembrado). Arquivo ausente ou corrompido = padrão. Formato em [guides/configuration.md](../guides/configuration.md).
 - `tools/ScreenSound.ModeProbe`: `list` é só leitura; `run` pede confirmação, aplica TV e Normal e devolve tudo ao original.
+
+## Bandeja e painel (WPF)
+
+Projeto `src/ScreenSound.App` (`net9.0-windows`, executável `ScreenSound.exe`). Decisões: [ADR 0007](decisions/0007-bandeja-h-notifyicon.md). Telas aprovadas: [design](../design/README.md).
+
+- **Lógica testável (`tests/ScreenSound.App.Tests`):**
+  - `ViewModels/PanelViewModel`: listas de modos, telas e saídas; liga/desliga tela (a principal e telas indisponíveis ficam bloqueadas); troca de saída; `ApplyModeAsync` com estados `Idle` → `Applying` → `WaitingAudio` → `Error`; `RetryAsync`/`DismissError`; evento `ModeApplied`. `RefreshAsync` não reconstrói a lista se nada mudou.
+  - `Services/FirstRunModes`: sem modos no `config.json`, cria Modo TV e Modo normal se existir exatamente uma tela real desativada (a TV); senão o painel mostra "Nenhum modo configurado".
+  - `Services/NotificationMessages`: converte `ModeResult` em título e texto (quadro 5b).
+  - `Services/TrayPlacement`: posição do painel junto da barra de tarefas em qualquer borda; `Services/ThemeService`: decisão claro/escuro (`AppsUseLightTheme`).
+- **Sem teste automático (conferido rodando o app):** XAML (`Views/`, `Themes/`, `Controls/Glyph`), `TrayController` (ícone, menu, balão), `SingleInstance` (Mutex + evento nomeado; a segunda execução abre o painel da primeira), P/Invoke de monitor/DPI (`NativeMethods`).
+- **Tema:** `Themes/Light.xaml` e `Dark.xaml` (cores do design) trocados em `Application.Resources.MergedDictionaries[1]` ao mudar o tema do Windows. `--theme=light|dark` força o tema (para conferir o visual).
+- **Atualização do painel:** ao abrir, após cada ação, em `SystemEvents.DisplaySettingsChanged` e a cada 2 s com o painel aberto. O painel fecha ao perder o foco ou com Esc.
+- **Janela de configurações:** só a casca (`Views/SettingsWindow`); o conteúdo é da etapa 7.
