@@ -1,6 +1,6 @@
 # Arquitetura — visão geral
 
-> Mapa dos módulos; os núcleos de telas (etapa 3), de áudio (etapa 4), a camada de modos (etapa 5) a bandeja/painel (etapa 6) e a janela de configurações (etapa 7a) já existem; iniciar com o Windows é previsto (7b).
+> Mapa dos módulos; os núcleos de telas (etapa 3), de áudio (etapa 4), a camada de modos (etapa 5) a bandeja/painel (etapa 6), a janela de configurações (7a) e o início com o Windows (7b) já existem.
 
 | Módulo | Responsabilidade | Depende de |
 |---|---|---|
@@ -55,4 +55,5 @@ Projeto `src/CouchMode.App` (`net9.0-windows`, executável `CouchMode.exe`). Dec
 - **Sem teste automático (conferido rodando o app):** XAML (`Views/`, `Themes/`, `Controls/Glyph`), `TrayController` (ícone, menu, balão), `SingleInstance` (Mutex + evento nomeado; a segunda execução abre o painel da primeira), P/Invoke de monitor/DPI (`NativeMethods`).
 - **Tema:** `Themes/Light.xaml` e `Dark.xaml` (cores do design) trocados em `Application.Resources.MergedDictionaries[1]` ao mudar o tema do Windows. `--theme=light|dark` força o tema (para conferir o visual).
 - **Atualização do painel:** ao abrir, após cada ação, em `SystemEvents.DisplaySettingsChanged` e a cada 2 s com o painel aberto. O painel fecha ao perder o foco ou com Esc.
+- **Iniciar com o Windows:** `Services/StartupService` (testado) sobre `IStartupRegistry` (`WindowsStartupRegistry`); ver [ADR 0009](decisions/0009-iniciar-com-windows.md).
 - **Janela de configurações (`Views/SettingsWindow`):** páginas Modos e Configurações. `ViewModels/SettingsViewModel` grava cada chave na hora; `ViewModels/ModeEditorViewModel` (com `ModeDraft`/`DisplayRow`) edita os modos e só grava ao Salvar. Ao gravar, `PanelViewModel.ApplySettingsAsync` atualiza painel e `ModeService.Options` sem reiniciar. `--settings[=modes]` abre a janela ao iniciar (conferência visual).

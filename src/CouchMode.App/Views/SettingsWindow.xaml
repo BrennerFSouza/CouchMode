@@ -407,7 +407,17 @@
                     <TextBlock Text="Configurações" Style="{StaticResource PageTitle}" />
                     <TextBlock Text="Geral" Style="{StaticResource SectionLabel}" />
                     <Border Style="{StaticResource Card}">
-                        <StackPanel x:Name="GeneralRows">
+                        <StackPanel>
+                            <DockPanel MinHeight="64" Margin="16,0,10,0">
+                                <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding StartWithWindows}"
+                                          AutomationProperties.Name="Iniciar com o Windows" />
+                                <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                                    <TextBlock Text="Iniciar com o Windows" Style="{StaticResource RowTitle}" />
+                                    <TextBlock Text="O CouchMode abre na bandeja quando você entra no computador."
+                                               Style="{StaticResource RowText}" />
+                                </StackPanel>
+                            </DockPanel>
+                            <Rectangle Style="{StaticResource Divider}" />
                             <DockPanel MinHeight="64" Margin="16,0,10,0">
                                 <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding Notify}"
                                           AutomationProperties.Name="Avisar ao trocar de modo" />

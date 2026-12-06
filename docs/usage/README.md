@@ -1,6 +1,6 @@
 # Manual de uso
 
-> Bandeja, painel e menu já funcionam (etapa 6); edição dos modos e configurações também; iniciar com o Windows chega em seguida. Telas: [design](../design/README.md).
+> Bandeja, painel e menu já funcionam (etapa 6); edição dos modos e configurações também. Telas: [design](../design/README.md).
 
 ## Modos
 
@@ -42,7 +42,7 @@ As chaves valem na hora.
 
 - Saída de áudio de **comunicação** também trocada (opcional, desligada por padrão).
 - Dispositivos de áudio virtuais (Parsec, Virtual Desktop, Steam Streaming) ocultos por padrão, com opção de exibi-los.
-- Iniciar com o Windows.
+- Iniciar com o Windows (desligado até você ligar). Se mover o `.exe`, abra-o uma vez para o Windows achar o novo lugar.
 - Aviso ao trocar de modo (ligado); desligado, só os erros são avisados.
 
 Onde ficam gravadas: [guides/configuration.md](../guides/configuration.md).

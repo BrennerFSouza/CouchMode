@@ -54,8 +54,10 @@ public partial class App : Application
         var panel = new PanelWindow(_vm);
         panel.SettingsRequested += OpenSettings;
         _tray = new TrayController(_vm, panel, OpenSettings, () => Shutdown());
+        var startup = new StartupService(new WindowsStartupRegistry(), Environment.ProcessPath!, File.Exists);
+        startup.RepairPath();
         _openSettings = () => new SettingsWindow(
-            new SettingsViewModel(settingsStore),
+            new SettingsViewModel(settingsStore, startup),
             new ModeEditorViewModel(displays, audio, settingsStore, stateStore));
         _vm.ModeApplied += (mode, result) =>
         {

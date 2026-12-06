@@ -22,6 +22,6 @@ Comportamento funcional: [../usage/README.md](../usage/README.md).
 ## Implementado (etapa 7a)
 
 - **Edição dos modos** (quadro 3) e **Configurações** (quadro 4), nos temas claro e escuro.
-- Diferenças em relação ao design: sem o selo "Padrão" na aba; "Disposição" é texto fixo "Estender" (a TV entra à esquerda, não à direita); a saída anterior é uma opção dos dois modos; "Iniciar com o Windows" entra na 7b.
+- Diferenças em relação ao design: sem o selo "Padrão" na aba; "Disposição" é texto fixo "Estender" (a TV entra à esquerda, não à direita); a saída anterior é uma opção dos dois modos; "Iniciar com o Windows" começa desligado.
 
 Os quadros usam o nome de trabalho ScreenSound; o app se chama CouchMode ([ADR 0008](../architecture/decisions/0008-nome-couchmode.md)).

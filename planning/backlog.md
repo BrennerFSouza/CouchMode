@@ -9,4 +9,5 @@ Etapas pequenas, uma por vez, validadas antes de avançar. Etapas 1 a 6 concluí
 7. **Configurações e release** — janela de configurações (conteúdo), edição dos modos, iniciar com o Windows, opção de notificações, `.exe` portátil e release no GitHub Releases.
    - 7.0 renomear para CouchMode: feita e validada.
    - 7a janela de configurações e edição dos modos: feita e validada.
-   - 7b iniciar com o Windows e notificações; 7c `.exe` e release: pendentes.
+   - 7b iniciar com o Windows e notificações: feita e validada.
+   - 7c `.exe` e release: pendente.
