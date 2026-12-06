@@ -7,6 +7,8 @@
 - **Modo TV:** ativa a tela da TV e troca a saída de áudio para a TV.
 - **Modo Normal:** desativa a TV e restaura a saída de áudio que estava em uso antes do Modo TV.
 
+Ao ativar a tela da TV o app espera a saída de áudio da TV aparecer (até 30 s) antes de trocar o som; se não aparecer, a tela continua ligada e o app avisa. Aplicar o Modo TV de novo não perde o áudio original.
+
 Os modos são editáveis (quais telas ficam ativas, qual é a principal, qual saída de áudio).
 
 ## Ícone na bandeja
