@@ -1,0 +1,30 @@
+# Build
+[Bb]in/
+[Oo]bj/
+[Pp]ublish/
+[Aa]rtifacts/
+*.nupkg
+
+# Visual Studio / Rider
+.vs/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Testes e cobertura
+[Tt]est[Rr]esult*/
+*.trx
+coverage*.xml
+*.coverage
+
+# Logs
+*.log
+
+# Windows
+Thumbs.db
+desktop.ini
+
+# Claude Code (config local)
+.claude/settings.local.json
