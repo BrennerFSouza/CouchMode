@@ -1,6 +1,6 @@
 # Arquitetura — visão geral
 
-> Mapa dos módulos; os núcleos de telas (etapa 3), de áudio (etapa 4), a camada de modos (etapa 5) a bandeja/painel (etapa 6), a janela de configurações (7a) e o início com o Windows (7b) já existem.
+> Mapa dos módulos; os núcleos de telas (etapa 3), de áudio (etapa 4), a camada de modos (etapa 5) a bandeja/painel (etapa 6), a janela de configurações (7a), o início com o Windows (7b) e a publicação do `.exe` (7c, `tools/publish.ps1`) já existem.
 
 | Módulo | Responsabilidade | Depende de |
 |---|---|---|

@@ -8,6 +8,10 @@
     <Nullable>enable</Nullable>
     <AssemblyName>CouchMode</AssemblyName>
     <Version>1.0.0</Version>
+    <Product>CouchMode</Product>
+    <Authors>Brenner Souza</Authors>
+    <Copyright>Copyright (c) 2026 Brenner Souza. Licença MIT.</Copyright>
+    <Description>Alterna telas e saída de áudio com um clique.</Description>
     <RootNamespace>CouchMode.App</RootNamespace>
     <ApplicationIcon>Assets\CouchMode.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>

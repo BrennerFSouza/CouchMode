@@ -1,6 +1,6 @@
 # Configuração
 
-> Formato dos arquivos definido na etapa 5; a tela de configurações vem na etapa 7.
+> Os arquivos são gravados pelo app; as opções são editadas na janela de configurações.
 
 A configuração do usuário fica em `%AppData%`, fora do repositório ([ADR 0003](../architecture/decisions/0003-config-em-appdata.md)). Aqui serão documentados o local exato do arquivo, seu formato e cada opção. As opções do ponto de vista do usuário estão em [usage](../usage/README.md#configurações).
 
