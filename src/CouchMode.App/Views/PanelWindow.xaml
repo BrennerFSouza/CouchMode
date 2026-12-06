@@ -238,7 +238,7 @@
             <Border Visibility="{Binding HasNoModes, Converter={StaticResource BoolToVis}}" Style="{StaticResource CardBorder}" Padding="14,12">
                 <StackPanel>
                     <TextBlock Text="Nenhum modo configurado" FontSize="14" FontWeight="SemiBold" />
-                    <TextBlock Text="Não encontrei uma única tela desativada para ser a TV. A escolha das telas de cada modo chega na próxima etapa."
+                    <TextBlock Text="Abra as configurações (engrenagem) e, em Modos, diga o que cada modo faz com as telas e o som."
                                FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" Margin="0,2,0,0" />
                 </StackPanel>
             </Border>

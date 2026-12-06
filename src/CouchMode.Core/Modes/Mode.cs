@@ -22,7 +22,9 @@ public sealed record Mode(
 public sealed record ModeOptions(
     bool ChangeCommunications = false,
     TimeSpan? WaitTimeout = null,
-    TimeSpan? WaitInterval = null)
+    TimeSpan? WaitInterval = null,
+    bool ShowHiddenDevices = false,
+    bool Notify = true)
 {
     public TimeSpan Timeout => WaitTimeout ?? TimeSpan.FromSeconds(30);
     public TimeSpan Interval => WaitInterval ?? TimeSpan.FromMilliseconds(500);

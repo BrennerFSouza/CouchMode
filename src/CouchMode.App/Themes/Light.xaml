@@ -12,4 +12,5 @@
     <SolidColorBrush x:Key="DangerBrush" Color="#B3261E" />
     <SolidColorBrush x:Key="DangerSoftBrush" Color="#FDE7E9" />
     <SolidColorBrush x:Key="HoverBrush" Color="#EBEBEB" />
+    <SolidColorBrush x:Key="SegmentBrush" Color="#E9E9E9" />
 </ResourceDictionary>

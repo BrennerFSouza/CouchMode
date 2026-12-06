@@ -17,7 +17,19 @@ public class PanelViewModel(
     public ObservableCollection<DisplayItem> Displays { get; } = [];
     public ObservableCollection<AudioItem> Outputs { get; } = [];
 
-    public bool HasNoModes => modes.Count == 0;
+    private IReadOnlyList<Mode> _modes = modes;
+    public bool HasNoModes => _modes.Count == 0;
+
+    /// <summary>Passa a usar modos e opções recém-salvos, sem reiniciar o app.</summary>
+    public async Task ApplySettingsAsync(ModeSettings settings)
+    {
+        _modes = settings.Modes;
+        modeService.Options = settings.Options;
+        _missing = [];
+        await RefreshAsync();
+        Rebuild();
+        Raise(nameof(HasNoModes));
+    }
 
     private PanelState _state;
     public PanelState State { get => _state; private set { if (Set(ref _state, value)) { Rebuild(); Raise(nameof(IsBusy)); Raise(nameof(IsNotBusy)); Raise(nameof(ShowError)); Raise(nameof(ShowWaiting)); } } }
@@ -47,7 +59,10 @@ public class PanelViewModel(
 
     public async Task RefreshAsync()
     {
-        var (ds, os, st) = await Task.Run(() => (displays.List(), audio.List(), stateStore.Load()));
+        var (ds, os, st) = await Task.Run(() => (
+            displays.List(modeService.Options.ShowHiddenDevices),
+            audio.List(modeService.Options.ShowHiddenDevices),
+            stateStore.Load()));
         var unchanged = Displays.Count > 0 && ds.SequenceEqual(_displays) && os.SequenceEqual(_outputs) && st == _modeState;
         (_displays, _outputs, _modeState) = (ds, os, st);
         if (!unchanged) Rebuild();
@@ -55,7 +70,7 @@ public class PanelViewModel(
 
     public async Task ApplyModeAsync(string modeId)
     {
-        if (IsBusy || modes.FirstOrDefault(m => m.Id == modeId) is not { } mode) return;
+        if (IsBusy || _modes.FirstOrDefault(m => m.Id == modeId) is not { } mode) return;
         _lastModeId = modeId;
         _pendingModeId = modeId;
         _missing = [];
@@ -142,14 +157,14 @@ public class PanelViewModel(
     private void Rebuild()
     {
         var waiting = State == PanelState.WaitingAudio;
-        var pendingDisplayIds = waiting && modes.FirstOrDefault(m => m.Id == _pendingModeId) is { } pm
+        var pendingDisplayIds = waiting && _modes.FirstOrDefault(m => m.Id == _pendingModeId) is { } pm
             ? pm.Displays.Where(r => r.Action == DisplayAction.On).Select(r => r.DisplayId).ToHashSet()
             : [];
 
-        Replace(Modes, modes.Select(m => new ModeCard(
+        Replace(Modes, _modes.Select(m => new ModeCard(
             m.Id, m.Name, Describe(m), m.Id == _modeState.ActiveModeId && !IsBusy, m.Id == _pendingModeId)));
 
-        var tvIds = modes.SelectMany(m => m.Displays).Where(r => r.Action != DisplayAction.Keep).Select(r => r.DisplayId).ToHashSet();
+        var tvIds = _modes.SelectMany(m => m.Displays).Where(r => r.Action != DisplayAction.Keep).Select(r => r.DisplayId).ToHashSet();
         var rows = _displays.Select(d => new DisplayItem(
             d.Id, d.Name,
             !d.IsActive ? "Desativada" : pendingDisplayIds.Contains(d.Id) ? "Ativa · aguardando áudio" : "Ativa",

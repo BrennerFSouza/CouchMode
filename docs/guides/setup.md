@@ -14,6 +14,7 @@ dotnet run --project tools/CouchMode.DisplayProbe -- list
 dotnet run --project tools/CouchMode.AudioProbe -- list
 dotnet run --project src/CouchMode.App
 dotnet run --project src/CouchMode.App -- --theme=dark   # força o tema (light|dark)
+dotnet run --project src/CouchMode.App -- --settings=modes # já abre as configurações
 ```
 
 ## Estrutura

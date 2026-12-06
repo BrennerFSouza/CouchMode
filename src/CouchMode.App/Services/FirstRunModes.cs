@@ -13,14 +13,15 @@ public static class FirstRunModes
     {
         var candidates = displays.Where(d => !d.IsActive && !d.IsVirtual).Take(2).ToList();
         if (candidates.Count != 1) return null;
-        var tv = candidates[0];
-
-        return
-        [
-            new Mode("tv", "Modo TV", [new DisplayRule(tv.Id, tv.Name, DisplayAction.On)], null,
-                new AudioTarget(AudioTargetKind.Device, null, tv.Name)),
-            new Mode("normal", "Modo normal", [new DisplayRule(tv.Id, tv.Name, DisplayAction.Off)], null,
-                new AudioTarget(AudioTargetKind.Previous)),
-        ];
+        return Create(candidates[0]);
     }
+
+    /// <summary>Os modos de fábrica em volta da tela da TV.</summary>
+    public static IReadOnlyList<Mode> Create(DisplayInfo tv) =>
+    [
+        new Mode("tv", "Modo TV", [new DisplayRule(tv.Id, tv.Name, DisplayAction.On)], null,
+            new AudioTarget(AudioTargetKind.Device, null, tv.Name)),
+        new Mode("normal", "Modo normal", [new DisplayRule(tv.Id, tv.Name, DisplayAction.Off)], null,
+            new AudioTarget(AudioTargetKind.Previous)),
+    ];
 }

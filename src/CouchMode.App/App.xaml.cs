@@ -18,6 +18,7 @@ public partial class App : Application
     private TrayController? _tray;
     private PanelViewModel? _vm;
     private SettingsWindow? _settings;
+    private Func<SettingsWindow>? _openSettings;
 
     protected override async void OnStartup(StartupEventArgs e)
     {
@@ -53,19 +54,29 @@ public partial class App : Application
         var panel = new PanelWindow(_vm);
         panel.SettingsRequested += OpenSettings;
         _tray = new TrayController(_vm, panel, OpenSettings, () => Shutdown());
+        _openSettings = () => new SettingsWindow(
+            new SettingsViewModel(settingsStore),
+            new ModeEditorViewModel(displays, audio, settingsStore, stateStore));
         _vm.ModeApplied += (mode, result) =>
         {
             var current = _vm.Outputs.FirstOrDefault(o => o.IsCurrent)?.Name;
-            if (NotificationMessages.For(mode, result, current) is { } notice) _tray.Notify(notice);
+            if (NotificationMessages.For(mode, result, current, modeService.Options.Notify) is { } notice) _tray.Notify(notice);
         };
         SystemEvents.DisplaySettingsChanged += async (_, _) => await Dispatcher.InvokeAsync(() => _vm.RefreshAsync()).Task.Unwrap();
+        // --settings[=modes] abre a janela já ao iniciar (para conferir o visual)
+        if (e.Args.FirstOrDefault(a => a.StartsWith("--settings")) is { } flag)
+        {
+            OpenSettings();
+            if (flag.EndsWith("=modes")) _settings!.ShowModes();
+        }
         _instance.Listen(() => Dispatcher.Invoke(() => _tray.OpenPanel(nearCursor: false)));
     }
 
     private void OpenSettings()
     {
-        if (_settings is { IsLoaded: true }) { _settings.Activate(); return; }
-        _settings = new SettingsWindow();
+        if (_settings is { IsLoaded: true }) { _settings.WindowState = WindowState.Normal; _settings.Activate(); return; }
+        _settings = _openSettings!();
+        _settings.SettingsChanged += async s => await _vm!.ApplySettingsAsync(s);
         _settings.Show();
         _settings.Activate();
     }

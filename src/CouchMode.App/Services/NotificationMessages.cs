@@ -8,7 +8,7 @@ public sealed record Notice(string Title, string Text, bool IsError);
 public static class NotificationMessages
 {
     /// <param name="currentOutputName">Nome da saída de áudio padrão depois de aplicar (para "voltou para …").</param>
-    public static Notice? For(Mode mode, ModeResult result, string? currentOutputName)
+    public static Notice? For(Mode mode, ModeResult result, string? currentOutputName, bool notifySuccess = true)
     {
         var tv = string.Join(", ", mode.Displays.Where(r => r.Action == DisplayAction.On).Select(r => r.DisplayName));
         var audioName = mode.Audio.DeviceName ?? mode.Audio.DeviceId;
@@ -18,6 +18,7 @@ public static class NotificationMessages
             case ModeStatus.Cancelled:
                 return null;
             case ModeStatus.Applied or ModeStatus.AlreadyApplied:
+                if (!notifySuccess) return null;
                 var title = result.Status == ModeStatus.Applied ? $"{mode.Name} ativado" : $"{mode.Name} já estava ativado";
                 return new Notice(title, SuccessText(mode, currentOutputName), false);
             case ModeStatus.WaitingTimedOut:

@@ -10,6 +10,9 @@ namespace CouchMode.Core.Modes;
 public class ModeService(
     DisplayService displays, AudioService audio, ModeStateStore stateStore, IDelay delay, ModeOptions options)
 {
+    /// <summary>Opções vigentes; a janela de configurações as troca sem reiniciar o app.</summary>
+    public ModeOptions Options { get; set; } = options;
+
     public async Task<ModeResult> ApplyAsync(Mode mode, CancellationToken ct = default, IProgress<ModeStep>? progress = null)
     {
         var steps = new List<ModeStep>();
@@ -60,7 +63,7 @@ public class ModeService(
                             $"A saída de áudio '{target.DeviceName ?? target.DeviceId}' não apareceu a tempo.");
                     }
                     Step(ModeStepKind.SwitchingAudio, $"Trocando o áudio para {found.Name}");
-                    try { await Task.Run(() => audio.SetDefault(found.Id, options.ChangeCommunications), CancellationToken.None); }
+                    try { await Task.Run(() => audio.SetDefault(found.Id, Options.ChangeCommunications), CancellationToken.None); }
                     catch (Exception e) when (e is InvalidOperationException or AudioDeviceNotFoundException
                                                   or System.Runtime.InteropServices.COMException)
                     {
@@ -155,15 +158,15 @@ public class ModeService(
         {
             var found = await Task.Run(() => FindActive(target), CancellationToken.None);
             if (found is not null) return found;
-            if (waited >= options.Timeout) return null;
+            if (waited >= Options.Timeout) return null;
             if (!announced)
             {
                 announced = true;
                 var s = new ModeStep(ModeStepKind.WaitingForAudio, "Aguardando a saída de áudio aparecer");
                 steps.Add(s); progress?.Report(s);
             }
-            await delay.Delay(options.Interval, ct);
-            waited += options.Interval;
+            await delay.Delay(Options.Interval, ct);
+            waited += Options.Interval;
         }
     }
 
